@@ -55,6 +55,41 @@ Add to your `mcp.json`:
 }
 ```
 
+## Usage example
+
+Once the server is configured in your MCP client, you can ask the assistant in natural language:
+
+> **You:** Quais são meus orçamentos no YNAB?
+>
+> **Assistant:** *(calls `list_budgets`)*
+> You have 1 budget: **Orçamento Pessoal** (BRL) — id `a1b2c3d4-...`.
+
+> **You:** Como está o resumo do mês atual?
+>
+> **Assistant:** *(calls `get_month_summary` with that budget and `month="current"`)*
+> May 2026 — income R$ 8,500.00, budgeted R$ 7,200.00, spent R$ 4,310.00, to be budgeted R$ 1,300.00.
+
+> **You:** Comprei uma geladeira de R$ 3.000 em 10x no cartão Nubank, primeira parcela em junho.
+>
+> **Assistant:** *(calls `list_accounts` to resolve "Nubank" → account_id, then `create_installment_purchase`)*
+> Created 10 installments of R$ 300.00 starting 2026-06-01. The first 9 are scheduled transactions (future-dated) and tagged `[Parcelado i/10] Geladeira`.
+
+### Calling a tool directly
+
+The tools can also be invoked programmatically by an MCP client. Example arguments for `create_installment_purchase`:
+
+```json
+{
+  "budget_id": "last-used",
+  "account_id": "a1b2c3d4-0000-0000-0000-000000000000",
+  "total_amount": 3000.00,
+  "installments": 10,
+  "first_month": "2026-06",
+  "description": "Geladeira",
+  "payee_name": "Fast Shop"
+}
+```
+
 ## Notes
 
 - All YNAB amounts are stored in **milliunits** (1000 = 1.00 in the budget currency); the server converts to decimal values in its responses.
